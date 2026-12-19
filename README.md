@@ -1,67 +1,106 @@
-# XavierGranda_Practica5
+# Filmoteca — Native Android Film Library
 
-## Descripción
-**Filmoteca** es una aplicación Android diseñada para gestionar y explorar una colección de películas. La aplicación permite a los usuarios agregar, editar, y eliminar películas de su lista personal. Además, los usuarios pueden seleccionar múltiples películas para realizar acciones en ellas, como la eliminación, y navegar a través de una interfaz intuitiva y moderna.
+![Kotlin](https://img.shields.io/badge/Kotlin-Android-purple) ![Material Design](https://img.shields.io/badge/UI-Material%20Design-blue) ![Gradle](https://img.shields.io/badge/Build-Gradle%20KTS-green) ![Status](https://img.shields.io/badge/Status-Portfolio%20Project-success)
 
-## Funcionalidades Clave
+> A native Android app in **Kotlin** to browse, add, edit, and bulk-delete movies — with multi-selection, contextual `ActionMode`, and a Material Design interface.
 
-- **Visualización de Películas:** Muestra una lista de películas con detalles como título, director y una imagen representativa.
-- **Selección Múltiple:** Permite seleccionar varias películas a la vez para realizar acciones masivas, como la eliminación.
-- **Gestión de Películas:** Los usuarios pueden añadir nuevas películas a la lista, editar la información de las existentes y eliminarlas cuando lo deseen.
-- **Navegación Intuitiva:** La aplicación cuenta con una barra de navegación que permite regresar a la pantalla principal fácilmente desde cualquier actividad.
-- **Interfaz Amigable:** Utiliza componentes de Material Design para ofrecer una experiencia de usuario atractiva y fácil de usar.
+## Overview
 
-## 1. Problema con la visualización del menú en `FilmListActivity`
+**Filmoteca** is an Android application for managing and exploring a personal movie collection. Users can view films with title, director, and artwork; add new titles; edit existing entries; and select multiple movies at once to perform bulk actions such as deletion, all through an intuitive, modern interface.
 
-**Inconveniente:**
-El menú de opciones no aparecía en la `FilmListActivity` tras crear y configurar el archivo `menu_action_mode.xml`.
+## Features
 
-**Solución:**
-- Se verificó que el archivo `menu_action_mode.xml` estaba en el directorio `res/menu`.
-- Se aseguró que el método `onCreateOptionsMenu` inflara correctamente el menú.
-- Finalmente, se implementó correctamente el `ActionMode` para gestionar la selección múltiple y las acciones del menú.
+- 🎬 **Movie list** — title, director, and representative image for each film
+- ☑️ **Multi-selection** — select several movies at once for bulk actions
+- 🗑️ **Bulk delete** — remove selected films through a contextual action bar
+- ➕ **Add & edit** — create new entries and update existing film data
+- 🧭 **Intuitive navigation** — toolbar navigation back to the main screen from anywhere
+- 🎨 **Material Design UI** — friendly, modern Android components
 
-## 2. Selección múltiple de películas no funcionaba
+## Tech Stack
 
-**Inconveniente:**
-No se podía seleccionar múltiples películas para realizar acciones en ellas, a pesar de haber configurado el `ListView` con `android:choiceMode="multipleChoice"`.
+| Layer | Technology |
+|---|---|
+| Language | Kotlin |
+| Platform | Android (native) |
+| UI | Material Design, `ListView`, Toolbar, `ActionMode` |
+| Build | Gradle (Kotlin DSL), Gradle Wrapper |
+| IDE | Android Studio |
 
-**Solución:**
-- Se añadió la lógica en el adaptador `FilmAdapter` para manejar la selección múltiple, utilizando una lista `SparseBooleanArray` para almacenar el estado de selección de cada elemento.
-- También se implementó el método `toggleSelection` en el adaptador para alternar el estado de selección de los elementos, permitiendo que los usuarios seleccionen y deseleccionen las películas correctamente.
+## Architecture
 
-## 3. Al seleccionar películas, mostraba "0 seleccionadas"
+```mermaid
+flowchart TD
+    A[FilmListActivity] --> B[FilmAdapter]
+    B --> C[ListView - movie rows]
+    A --> D[ActionMode - multi-selection]
+    D --> E[Bulk actions: delete]
+    A --> F[Add / Edit film screens]
+    F --> G[Film model]
+    G --> B
+    B --> H[SparseBooleanArray - selection state]
+```
 
-**Inconveniente:**
-Después de seleccionar películas en el `ListView`, la aplicación seguía mostrando "0 seleccionadas" en el `ActionMode`.
+The list screen owns the UI, `FilmAdapter` renders rows and tracks selection state with a `SparseBooleanArray` plus a `toggleSelection` helper, and `ActionMode` provides the contextual menu for bulk operations. Add/edit flows update the `Film` model and refresh the adapter.
 
-**Solución:**
-- Se corrigió la forma en que se contaban las películas seleccionadas en el `ActionMode` al utilizar correctamente el método `getSelectedCount()` en el adaptador.
-- Se actualizó el título de `ActionMode` cada vez que se seleccionaba o deseleccionaba una película para reflejar el número correcto de películas seleccionadas.
+## Screenshots
 
-## 4. Eliminar elementos no funcionaba correctamente
+> 📸 **Screenshot placeholders** — replace the paths below with real captures in a `docs/screenshots/` folder.
 
-**Inconveniente:**
-Al eliminar películas seleccionadas, estas no se removían del `ListView`, ya que el método `remove` del adaptador llamaba recursivamente a sí mismo.
+| Movie list | Multi-selection | Add / Edit film |
+|---|---|---|
+| `docs/screenshots/list.png` | `docs/screenshots/selection.png` | `docs/screenshots/edit.png` |
+| _Coming soon_ | _Coming soon_ | _Coming soon_ |
 
-**Solución:**
-- Se corrigió el método `remove(film: Film)` para eliminar el objeto de la lista interna del adaptador sin llamar al mismo método de forma recursiva.
-- Además, se añadió una validación para verificar si la película existía en la lista antes de intentar eliminarla.
+## Getting Started
 
-## 5. Tamaño del icono del botón de navegación
+### Prerequisites
 
-**Inconveniente:**
-El icono de navegación (back button) en la `Toolbar` se mostraba demasiado grande, lo que afectaba la estética de la aplicación.
+- **Android Studio** (latest stable)
+- Android SDK / an emulator or physical device
 
-**Solución:**
-- Se ajustó el tamaño del icono usando el atributo `android:scaleType="fitCenter"` dentro del archivo de diseño de la `Toolbar`.
-- También se optimizó el recurso drawable del icono, asegurando que estaba en el tamaño adecuado dentro de los directorios de recursos (`drawable-mdpi`, `drawable-hdpi`, etc.).
+### Run locally
 
-## 6. Mantener la lista de películas seleccionadas al utilizar el botón de retroceso
+```bash
+git clone https://github.com/xagranda99/Filmoteca_Practica5.git
+cd Filmoteca_Practica5
+```
 
-**Inconveniente:**
-Al presionar el botón de retroceso en la `Toolbar`, se perdía la lista de películas seleccionadas o cualquier otra modificación realizada en la actividad.
+Open the project in Android Studio, let Gradle sync, then run the `app` configuration on an emulator or device. From the command line you can also build with `./gradlew assembleDebug`.
 
-**Solución:**
-- Se sobrescribió el método `onBackPressed()` para asegurar que, antes de volver a la actividad anterior, los datos de las películas seleccionadas se pasaran correctamente a través de un `Intent`.
-- En la actividad que llamó, se implementó el método `onActivityResult()` para restaurar la lista de películas seleccionadas al recibir el resultado.
+## Project Structure
+
+```text
+Filmoteca_Practica5/
+├── app/                    # Android application module (Kotlin source & resources)
+├── gradle/                 # Gradle wrapper configuration
+├── build.gradle.kts        # Root build script (Kotlin DSL)
+├── settings.gradle.kts     # Project settings
+└── gradlew / gradlew.bat   # Gradle wrapper scripts
+```
+
+## Engineering Notes & Troubleshooting
+
+Key issues solved while building this project:
+
+1. **Options menu not showing in `FilmListActivity`** — verified `menu_action_mode.xml` lived in `res/menu`, that `onCreateOptionsMenu` inflated it correctly, and implemented `ActionMode` for multi-selection actions.
+2. **Multi-selection not working** — added selection logic to `FilmAdapter` using a `SparseBooleanArray`, plus a `toggleSelection` method to select/deselect items reliably.
+3. **“0 selected” counter** — fixed how selected films were counted in `ActionMode` and updated its title on every selection change.
+4. **Delete not removing rows** — corrected `remove(film: Film)` to remove from the adapter's internal list, with an existence check before removal.
+5. **Oversized toolbar back icon** — adjusted scaling (`android:scaleType="fitCenter"`) and optimized the drawable resource size.
+6. **Selection lost on back navigation** — addressed preserving the selected-movies state when using the toolbar back button.
+
+## Roadmap
+
+- [ ] Add real screenshots and a short demo GIF
+- [ ] Persist the collection with Room
+- [ ] Migrate the list to `RecyclerView` and explore Jetpack Compose
+- [ ] Add unit/UI tests
+
+## Author
+
+**Xavier Granda Paz** — [@xagranda99](https://github.com/xagranda99)
+
+## License
+
+Educational / portfolio project. No license file is included; please contact the author before reuse.
